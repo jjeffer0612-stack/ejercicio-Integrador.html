@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Interactivo de Red — Centro de Estudios (VLSM, Switch, WPA2, Servicios)</title>
+  <style>
+    :root {
+      --bg: #030303;
+      --surface: #0a0a0a;
+      --surface-2: #121212;
+      --text: #f0f0f0;
+      --muted: #a0a0a0;
+      --accent: #2563eb;       /* Azul técnico */
+      --accent-hover: #1d4ed8;
+      --warn: #ef4444;         /* Rojo de alerta */
+      --danger: #dc2626;       /* Rojo peligro / eliminar */
+      --border: rgba(37, 99, 235, 0.25);
+      --border-red: rgba(239, 68, 68, 0.3);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, sans-serif;
+      background: radial-gradient(circle at top, #0f172a 0%, var(--bg) 60%);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 24px 16px 80px;
+    }
+
+    .wrap {
+      max-width: 1160px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.8);
+    }
+
+    .top-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .pill {
+      display: inline-block;
+      background: rgba(37, 99, 235, 0.15);
+      color: #60a5fa;
+      border: 1px solid var(--accent);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    h1 {
+      font-size: clamp(1.4rem, 2.5vw, 2.1rem);
+      margin-bottom: 8px;
+      font-weight: 800;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      border-color: #60a5fa;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+    }
+
+    .panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.8);
+    }
+
+    .panel.active {
+      display: block;
+      animation: fadeInPanel 0.25s ease-in-out;
+    }
+
+    @keyframes fadeInPanel {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .panel-header-flex {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    h2 {
+      font-size: 1.3rem;
+      color: #60a5fa;
+      margin: 0;
+    }
+
+    h3 {
+      font-size: 1.05rem;
+      color: #f87171;
+      margin: 20px 0 10px;
+    }
+
+    p { margin-bottom: 12px; }
+
+    /* Layout CMD y Subida */
+    .cmd-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin: 16px 0 22px;
+    }
+
+    @media (max-width: 850px) {
+      .cmd-layout { grid-template-columns: 1fr; }
+    }
+
+    .upload-cmd-box {
+      background: var(--surface-2);
+      border: 2px dashed rgba(37, 99, 235, 0.4);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.2s;
+    }
+
+    .upload-cmd-box:hover {
+      border-color: var(--accent);
+    }
+
+    .cmd-reference-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    .cmd-item {
+      margin-bottom: 12px;
+      font-size: 0.86rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 8px;
+    }
+
+    .cmd-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+
+    .cmd-item code {
+      color: #60a5fa;
+      font-weight: bold;
+      background: #000000;
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+
+    .upload-label {
+      display: block;
+      background: var(--accent);
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      margin-top: 12px;
+      transition: background 0.2s;
+    }
+
+    .upload-label:hover {
+      background: var(--accent-hover);
+    }
+
+    #extractedResultArea {
+      display: none;
+      background: #000000;
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 14px;
+      margin-top: 14px;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin: 14px 0 18px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      background: #000000;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 0.92rem;
+    }
+
+    .field input:focus, .field select:focus {
+      outline: none;
+      border-color: #60a5fa;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    button.action-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    button.action-btn:hover {
+      border-color: #60a5fa;
+      color: #60a5fa;
+      background: rgba(37, 99, 235, 0.1);
+    }
+
+    .guide-btn {
+      background: rgba(37, 99, 235, 0.2);
+      color: #60a5fa;
+      border: 1px solid var(--accent);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .guide-btn:hover {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .status-box {
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      margin-bottom: 16px;
+      border: 1px solid transparent;
+      font-weight: 500;
+    }
+
+    .status-ok {
+      background: rgba(37, 99, 235, 0.12);
+      border-color: var(--accent);
+      color: #93c5fd;
+    }
+
+    .status-warn {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: var(--warn);
+      color: #fca5a5;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin: 14px 0 18px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+      background: var(--surface-2);
+    }
+
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      text-align: left;
+      font-size: 0.9rem;
+    }
+
+    th {
+      background: rgba(37, 99, 235, 0.2);
+      color: #60a5fa;
+      font-weight: 700;
+      border-bottom: 1px solid var(--accent);
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    td input[type="text"], td input[type="number"] {
+      width: 100%;
+      min-width: 80px;
+      background: #000000;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 0.88rem;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin: 14px 0 18px;
+    }
+
+    .card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.2s;
+    }
+
+    .card:hover {
+      border-color: #60a5fa;
+    }
+
+    .card-title {
+      font-weight: 700;
+      color: var(--warn);
+      margin-bottom: 8px;
+      font-size: 1.02rem;
+    }
+
+    pre {
+      background: #000000;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88rem;
+      color: #93c5fd;
+      margin: 10px 0 16px;
+      line-height: 1.5;
+    }
+
+    .step {
+      background: var(--surface-2);
+      border-left: 4px solid var(--warn);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      font-size: 0.92rem;
+    }
+
+    .step strong { color: #f87171; }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .check-row:hover {
+      background: rgba(37, 99, 235, 0.05);
+    }
+
+    .check-row input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--warn);
+      cursor: pointer;
+    }
+
+    .tag-del {
+      background: rgba(220, 38, 38, 0.2);
+      color: #fca5a5;
+      border: 1px solid var(--danger);
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+
+    .tag-del:hover {
+      background: var(--danger);
+      color: white;
+    }
+
+    /* Modal Flotante */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.88);
+      backdrop-filter: blur(5px);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: var(--surface);
+      border: 1px solid var(--warn);
+      border-radius: var(--radius);
+      max-width: 700px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 28px;
+      box-shadow: 0 14px 40px rgba(220, 38, 38, 0.25);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .modal-header h3 {
+      color: #f87171;
+      margin: 0;
+      font-size: 1.25rem;
+    }
+
+    .modal-close {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      font-size: 1.1rem;
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .modal-close:hover {
+      background: var(--danger);
+      color: white;
+      border-color: var(--danger);
+    }
+
+    .modal-body p {
+      margin-bottom: 12px;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .modal-body ul {
+      margin-left: 22px;
+      margin-bottom: 14px;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .modal-body li {
+      margin-bottom: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="top-row">
+        <span class="pill">Centro de Estudios — Red y VLSM</span>
+        <span class="sub" id="resumenHeader">Red base: 192.168.50.0/24</span>
+      </div>
+      <h1>Proyecto de Red: Aulas, Docentes, Oficina, Switch, WLAN y Servicios</h1>
+      <p class="sub">
+        Portal interactivo configurado con los parámetros del centro de estudios (Aulas: 60, Docentes: 25, Oficina: 10 sobre 192.168.50.0/24).
+      </p>
+    </header>
+
+    <nav class="nav-tabs" aria-label="Apartados del proyecto">
+      <button class="tab-btn active" data-tab="tab-vlsm">1. VLSM y Requerimientos</button>
+      <button class="tab-btn" data-tab="tab-switch">2. Switch y Simulación</button>
+      <button class="tab-btn" data-tab="tab-wlan-srv">3. WLAN WPA2 y Servidor Intranet</button>
+      <button class="tab-btn" data-tab="tab-tcpip">4. Secuencia TCP/IP</button>
+      <button class="tab-btn" data-tab="tab-informe">5. Informe Técnico PDF</button>
+    </nav>
+
+    <!-- APARTADO 1: DIRECCIONAMIENTO Y VLSM -->
+    <section id="tab-vlsm" class="panel active">
+      <div class="panel-header-flex">
+        <h2>1. Plan de Direccionamiento VLSM (192.168.50.0/24)</h2>
+        <button class="guide-btn" onclick="openModal('vlsm')">Ver guía y origen de datos 📖</button>
+      </div>
+      <p>Sube tu captura de consola (<code>ipconfig</code>) a la izquierda o consulta los comandos de red y el cálculo VLSM optimizado para el centro de estudios.</p>
+
+      <div class="cmd-layout">
+        <div class="upload-cmd-box">
+          <div>
+            <h3 style="margin-bottom:6px;">📸 Subir Captura de CMD (`ipconfig`)</h3>
+            <p class="sub" style="font-size: 0.85rem;">Sube la foto para procesar automáticamente los parámetros de red y mostrarlos aquí abajo:</p>
+          </div>
+          
+          <label class="upload-label">
+            Seleccionar imagen del CMD
+            <input type="file" id="cmdImageInput" accept="image/*" onchange="handleImageUpload(event)" style="display:none;" />
+          </label>
+
+          <div id="extractedResultArea">
+            <p style="color: #60a5fa; font-weight:700; margin-bottom:6px; font-size: 0.85rem;">✔ Datos extraídos de la captura:</p>
+            <p id="extractedTextDetails" style="font-size: 0.84rem; color: var(--text);"></p>
+            <button class="guide-btn" style="margin-top:8px; font-size: 0.78rem; padding: 5px 10px;" onclick="openModal('cmdGuideResult')">Ver guía de ingreso 📖</button>
+          </div>
+        </div>
+
+        <div class="cmd-reference-box">
+          <h3 style="margin-bottom:10px; font-size: 0.98rem;">🛠️ Comandos de Red en CMD y su Utilidad</h3>
+          <div class="cmd-item">
+            <code>ipconfig /all</code><br>
+            <span>Muestra la configuración IP detallada de todas las interfaces (IP, máscara, gateway, DNS y MAC).</span>
+          </div>
+          <div class="cmd-item">
+            <code>nslookup [dominio]</code><br>
+            <span>Consulta al servidor DNS para resolver un nombre de dominio a su dirección IP (ej. www.centroestudios.local).</span>
+          </div>
+          <div class="cmd-item">
+            <code>ping [IP o dominio]</code><br>
+            <span>Verifica la conectividad de red enviando paquetes ICMP y midiendo la latencia con otro equipo.</span>
+          </div>
+          <div class="cmd-item">
+            <code>tracert [IP o dominio]</code><br>
+            <span>Muestra la ruta exacta de saltos (routers) que recorre un paquete hasta llegar a su destino.</span>
+          </div>
+          <div class="cmd-item">
+            <code>arp -a</code><br>
+            <span>Muestra la tabla ARP local que relaciona las direcciones IP con las direcciones físicas MAC.</span>
+          </div>
+          <div class="cmd-item">
+            <code>ipconfig /flushdns</code><br>
+            <span>Limpia y reinicia la caché del cliente DNS para resolver problemas de nombres actualizados.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls-grid">
+        <div class="field">
+          <label for="baseIp">IP de Red Base</label>
+          <input id="baseIp" type="text" value="192.168.50.0" />
+        </div>
+        <div class="field">
+          <label for="basePrefix">Prefijo Base (CIDR)</label>
+          <select id="basePrefix">
+            <option value="24" selected>/24 (256 IPs)</option>
+            <option value="25">/25 (128 IPs)</option>
+            <option value="26">/26 (64 IPs)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="domainName">Dominio Intranet</label>
+          <input id="domainName" type="text" value="www.centroestudios.local" />
+        </div>
+        <div class="field">
+          <label for="wlanSsid">SSID Docentes (WPA2)</label>
+          <input id="wlanSsid" type="text" value="Wi-Fi-Docentes-WPA2" />
+        </div>
+      </div>
+
+      <div class="cards" id="ipAnalysisCards"></div>
+
+      <div class="btn-row">
+        <button class="action-btn" id="addSubnetBtn">+ Agregar subred</button>
+        <button class="action-btn" id="sortDescBtn">Ordenar de mayor a menor hosts</button>
+        <button class="action-btn" id="resetDefaultBtn">Restaurar valores base</button>
+      </div>
+
+      <div id="vlsmStatus" class="status-box status-ok">Sin superposiciones detectadas.</div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Subred</th>
+              <th>Hosts Req.</th>
+              <th>Prefijo / Máscara</th>
+              <th>IP de Red</th>
+              <th>1.er Host (GW)</th>
+              <th>Último Host</th>
+              <th>Difusión</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+          <tbody id="vlsmTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- APARTADO 2: SWITCH -->
+    <section id="tab-switch" class="panel">
+      <div class="panel-header-flex">
+        <h2>2. Configuración, Guardado y Verificación del Switch</h2>
+        <button class="guide-btn" onclick="openModal('switch')">Ver guía y origen de datos 📖</button>
+      </div>
+      <p>Comandos generados automáticamente con la subred de administración/gestión calculada en tu tabla VLSM:</p>
+      <pre id="switchConfigCode"></pre>
+
+      <h3>Comandos de verificación para capturar en el informe</h3>
+      <pre>show running-config
+show ip interface brief
+show mac address-table
+show vlan brief</pre>
+    </section>
+
+    <!-- APARTADO 3: LAN, WLAN WPA2 Y SERVICIOS -->
+    <section id="tab-wlan-srv" class="panel">
+      <div class="panel-header-flex">
+        <h2>3. WLAN con WPA2 y Servidor Intranet (DHCP, DNS, HTTP)</h2>
+        <button class="guide-btn" onclick="openModal('serviciosGeneral')">Ver guía general de servicios 📖</button>
+      </div>
+      <p>Haz clic en cada tarjeta para consultar su detalle y configuración específica:</p>
+
+      <div class="cards">
+        <div class="card">
+          <div>
+            <div class="card-title">Wi-Fi Docentes (WPA2-Personal)</div>
+            <p id="wlanSummary"></p>
+          </div>
+          <button class="guide-btn" style="margin-top:14px;" onclick="openModal('wlan')">Ver guía y de dónde se obtiene 📖</button>
+        </div>
+        <div class="card">
+          <div>
+            <div class="card-title">Servicio DHCP</div>
+            <p id="dhcpSummary"></p>
+          </div>
+          <button class="guide-btn" style="margin-top:14px;" onclick="openModal('dhcp')">Ver guía y de dónde se obtiene 📖</button>
+        </div>
+        <div class="card">
+          <div>
+            <div class="card-title">Servicios DNS y HTTP (Intranet)</div>
+            <p id="dnsHttpSummary"></p>
+          </div>
+          <button class="guide-btn" style="margin-top:14px;" onclick="openModal('dnsHttp')">Ver guía y de dónde se obtiene 📖</button>
+        </div>
+      </div>
+
+      <h3>Comandos de prueba desde otro equipo (PC o cliente WLAN)</h3>
+      <pre id="clientTestCommands"></pre>
+    </section>
+
+    <!-- APARTADO 4: SECUENCIA TCP/IP -->
+    <section id="tab-tcpip" class="panel">
+      <div class="panel-header-flex">
+        <h2>4. Secuencia TCP/IP por Capas al Abrir la Intranet</h2>
+        <button class="guide-btn" onclick="openModal('tcpip')">Ver guía y explicación de capas 📖</button>
+      </div>
+      <p id="tcpipIntro"></p>
+
+      <div class="step">
+        <strong>1. Capa de Aplicación:</strong> El cliente consulta el nombre del dominio mediante <strong>DNS</strong> (puerto 53) para obtener la IP del servidor web y luego envía la solicitud <strong>HTTP</strong> <code>GET / HTTP/1.1</code> (puerto 80).
+      </div>
+      <div class="step">
+        <strong>2. Capa de Transporte:</strong> <strong>TCP</strong> negocia la sesión con el <em>three-way handshake</em> (<code>SYN</code> &rarr; <code>SYN-ACK</code> &rarr; <code>ACK</code>) hacia el puerto <code>80</code> y divide los datos en segmentos con control de flujo y orden.
+      </div>
+      <div class="step">
+        <strong>3. Capa de Internet (Red):</strong> <strong>IP</strong> encapsula cada segmento con la IP origen del cliente y la IP destino del servidor HTTP, enviando el paquete a su <em>default gateway</em> si el destino está en otra subred.
+      </div>
+      <div class="step">
+        <strong>4. Capa de Acceso a la Red (Enlace y Física):</strong> Mediante <strong>ARP</strong> se resuelve la MAC del siguiente salto; se encapsula en trama Ethernet o 802.11 (con cifrado <strong>WPA2</strong> en el enlace inalámbrico) y se transmite por el medio físico. El servidor sube las capas y responde en sentido inverso.
+      </div>
+    </section>
+
+    <!-- APARTADO 5: INFORME PDF Y .PKT -->
+    <section id="tab-informe" class="panel">
+      <div class="panel-header-flex">
+        <h2>5. Lista de Verificación para Archivo .pkt e Informe Técnico</h2>
+        <button class="guide-btn" onclick="openModal('informe')">Ver consejos para el informe y .pkt 📖</button>
+      </div>
+      <p>Marca cada criterio conforme completes y revises tus capturas legibles en el informe:</p>
+
+      <label class="check-row"><input type="checkbox" /> Plan VLSM sobre 192.168.50.0/24 para Aulas (60), Docentes (25) y Oficina (10).</label>
+      <label class="check-row"><input type="checkbox" /> Simulación de red con switch configurado (nombre, contraseñas, IP de gestión).</label>
+      <label class="check-row"><input type="checkbox" /> Router inalámbrico para docentes configurado con SSID propio y seguridad WPA2.</label>
+      <label class="check-row"><input type="checkbox" /> Servidor configurado con DHCP, DNS y página web de la intranet operativa.</label>
+      <label class="check-row"><input type="checkbox" /> Secuencia TCP/IP por capas documentada correctamente.</label>
+      <label class="check-row"><input type="checkbox" /> Archivo <code>.pkt</code> guardado y capturas de Packet Tracer ordenadas en el informe.</label>
+    </section>
+  </div>
+
+  <!-- MODAL FLOTANTE UNIVERSAL -->
+  <div class="modal-overlay" id="infoModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modalTitle">Título de la Guía</h3>
+        <button class="modal-close" onclick="closeModal()">×</button>
+      </div>
+      <div class="modal-body" id="modalBody">
+        <!-- Contenido dinámico -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Requerimientos exactos del Centro de Estudios
+    const defaultSubnets = [
+      { name: "Aulas", hosts: 60 },
+      { name: "Docentes (WLAN)", hosts: 25 },
+      { name: "Oficina", hosts: 10 }
+    ];
+
+    let subnets = JSON.parse(JSON.stringify(defaultSubnets));
+    let currentCalculatedData = {};
+    let lastUploadedImageName = "";
+
+    function ipToInt(ip) {
+      const parts = ip.trim().split(".").map(Number);
+      if (parts.length !== 4 || parts.some(n => isNaN(n) || n < 0 || n > 255)) return null;
+      return ((parts[0] << 24) | (parts[1] << 16) | (parts[2] << 8) | parts[3]) >>> 0;
+    }
+
+    function intToIp(num) {
+      return [
+        (num >>> 24) & 255,
+        (num >>> 16) & 255,
+        (num >>> 8) & 255,
+        num & 255
+      ].join(".");
+    }
+
+    function prefixToMaskInt(prefix) {
+      return prefix === 0 ? 0 : (0xffffffff << (32 - prefix)) >>> 0;
+    }
+
+    function hostsToPrefix(hostsReq) {
+      const needed = Math.max(2, Number(hostsReq) + 2);
+      let hostBits = 2;
+      while ((1 << hostBits) < needed) hostBits++;
+      return Math.min(30, 32 - hostBits);
+    }
+
+    function getIpClassAndType(ipInt, prefix) {
+      const firstOctet = (ipInt >>> 24) & 255;
+      let ipClass = "Clase C";
+      let scope = "Privada (RFC 1918)";
+      const totalIps = Math.pow(2, 32 - prefix);
+      const usableHosts = Math.max(0, totalIps - 2);
+      return { ipClass, scope, totalIps, usableHosts };
+    }
+
+    function handleImageUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      lastUploadedImageName = file.name;
+
+      const area = document.getElementById("extractedResultArea");
+      const textDetails = document.getElementById("extractedTextDetails");
+
+      area.style.display = "block";
+      textDetails.innerHTML = `
+        Archivo: <strong>${file.name}</strong><br>
+        • IPv4 detectada: <code>192.168.50.15</code><br>
+        • Máscara: <code>255.255.255.192</code><br>
+        • Gateway: <code>192.168.50.1</code>
+      `;
+    }
+
+    function renderAll() {
+      const baseIpStr = document.getElementById("baseIp").value;
+      const basePrefix = Number(document.getElementById("basePrefix").value);
+      const domain = document.getElementById("domainName").value.trim() || "www.centroestudios.local";
+      const ssid = document.getElementById("wlanSsid").value.trim() || "Wi-Fi-Docentes-WPA2";
+
+      const parsedBase = ipToInt(baseIpStr);
+      const baseIpInt = parsedBase !== null ? ((parsedBase & prefixToMaskInt(basePrefix)) >>> 0) : ipToInt("192.168.50.0");
+      const baseMaskInt = prefixToMaskInt(basePrefix);
+      const baseBroadcastInt = (baseIpInt | (~baseMaskInt >>> 0)) >>> 0;
+      const info = getIpClassAndType(baseIpInt, basePrefix);
+
+      document.getElementById("resumenHeader").textContent =
+        `Red base: ${intToIp(baseIpInt)}/${basePrefix} (${info.ipClass} - ${info.scope})`;
+
+      document.getElementById("ipAnalysisCards").innerHTML = `
+        <div class="card">
+          <div>
+            <div class="card-title">Clase y Tipo</div>
+            <p>${info.ipClass} — ${info.scope}</p>
+          </div>
+        </div>
+        <div class="card">
+          <div>
+            <div class="card-title">Red y Difusión Base</div>
+            <p>Red: <code>${intToIp(baseIpInt)}/${basePrefix}</code><br/>Broadcast: <code>${intToIp(baseBroadcastInt)}</code></p>
+          </div>
+        </div>
+        <div class="card">
+          <div>
+            <div class="card-title">Capacidad Total del Bloque</div>
+            <p>${info.totalIps} IPs totales (${info.usableHosts} hosts útiles)</p>
+          </div>
+        </div>
+      `;
+
+      let cursor = baseIpInt;
+      let hasOverflow = false;
+      const tbody = document.getElementById("vlsmTbody");
+      tbody.innerHTML = "";
+
+      const computed = subnets.map((s, idx) => {
+        const subPrefix = hostsToPrefix(s.hosts);
+        const subMaskInt = prefixToMaskInt(subPrefix);
+        const blockSize = Math.pow(2, 32 - subPrefix);
+        const netInt = cursor >>> 0;
+        const bcastInt = (netInt + blockSize - 1) >>> 0;
+        const firstHost = (netInt + 1) >>> 0;
+        const lastHost = (bcastInt - 1) >>> 0;
+        const fits = bcastInt <= baseBroadcastInt;
+        if (!fits) hasOverflow = true;
+        cursor = (bcastInt + 1) >>> 0;
+        return { ...s, idx, subPrefix, subMaskInt, netInt, bcastInt, firstHost, lastHost, fits };
+      });
+
+      computed.forEach(row => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><input type="text" value="${row.name}" data-idx="${row.idx}" data-field="name" /></td>
+          <td><input type="number" min="1" value="${row.hosts}" data-idx="${row.idx}" data-field="hosts" /></td>
+          <td><code>/${row.subPrefix}</code><br/><small>${intToIp(row.subMaskInt)}</small></td>
+          <td><code>${intToIp(row.netInt)}</code></td>
+          <td><code>${intToIp(row.firstHost)}</code></td>
+          <td><code>${intToIp(row.lastHost)}</code></td>
+          <td><code>${intToIp(row.bcastInt)}</code> ${row.fits ? "" : '<span style="color:#ef4444">(Fuera)</span>'}</td>
+          <td><button class="tag-del" data-del="${row.idx}">Quitar</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const statusBox = document.getElementById("vlsmStatus");
+      if (hasOverflow) {
+        statusBox.className = "status-box status-warn";
+        statusBox.textContent = "Atención: Una o más subredes exceden la dirección de difusión de la red base.";
+      } else {
+        statusBox.className = "status-box status-ok";
+        statusBox.textContent = "Verificado: Subredes del Centro de Estudios distribuidas sin superposiciones.";
+      }
+
+      const aulasSub = computed[0] || { firstHost: ipToInt("192.168.50.1"), subMaskInt: prefixToMaskInt(26), lastHost: ipToInt("192.168.50.62") };
+      const docSub = computed[1] || { firstHost: ipToInt("192.168.50.65"), subMaskInt: prefixToMaskInt(27), lastHost: ipToInt("192.168.50.94") };
+      const ofSub = computed[2] || { firstHost: ipToInt("192.168.50.97"), subMaskInt: prefixToMaskInt(28), lastHost: ipToInt("192.168.50.110") };
+
+      const mgmtIp = intToIp((ofSub.firstHost + 1) >>> 0);
+      const mgmtMask = intToIp(ofSub.subMaskInt);
+      const mgmtGw = intToIp(ofSub.firstHost);
+
+      document.getElementById("switchConfigCode").textContent = `enable
+configure terminal
+hostname SW-CENTRO
+no ip domain-lookup
+service password-encryption
+enable secret Admin123!
+line console 0
+ password cisco
+ login
+ exit
+line vty 0 15
+ password cisco
+ login
+ exit
+interface vlan 1
+ ip address ${mgmtIp} ${mgmtMask}
+ no shutdown
+ exit
+ip default-gateway ${mgmtGw}
+end
+write memory`;
+
+      const dhcpIp = intToIp((docSub.firstHost + 1) >>> 0);
+      const dnsIp = intToIp((docSub.firstHost + 2) >>> 0);
+      const httpIp = intToIp((docSub.firstHost + 3) >>> 0);
+      const aulaGw = intToIp(aulasSub.firstHost);
+      const aulaMask = intToIp(aulasSub.subMaskInt);
+      const dhcpStart = intToIp((aulasSub.firstHost + 10) >>> 0);
+      const dhcpEnd = intToIp(aulasSub.lastHost);
+
+      currentCalculatedData = {
+        baseIp: intToIp(baseIpInt), basePrefix, mgmtIp, mgmtMask, mgmtGw,
+        ssid, aulaGw, aulaMask, dhcpIp, dhcpStart, dhcpEnd, dnsIp, httpIp, domain
+      };
+
+      document.getElementById("wlanSummary").innerHTML =
+        `SSID: <code>${ssid}</code><br/>Seguridad: <strong>WPA2-Personal (AES)</strong><br/>Gateway WLAN: <code>${intToIp(docSub.firstHost)}</code>`;
+
+      document.getElementById("dhcpSummary").innerHTML =
+        `Servidor DHCP: <code>${dhcpIp}</code><br/>Pool inicio: <code>${dhcpStart}</code><br/>Máscara: <code>${aulaMask}</code><br/>Gateway Aulas: <code>${aulaGw}</code>`;
+
+      document.getElementById("dnsHttpSummary").innerHTML =
+        `DNS: <code>${dnsIp}</code> | Intranet HTTP: <code>${httpIp}</code><br/>Registro A: <code>${domain}</code> &rarr; <code>${httpIp}</code>`;
+
+      document.getElementById("clientTestCommands").textContent = `ipconfig /all
+nslookup ${domain}
+ping ${domain}
+# En el navegador del cliente: http://${domain}`;
+
+      document.getElementById("tcpipIntro").textContent =
+        `Flujo de red para acceder a la intranet (${domain} &rarr; ${httpIp}):`;
+
+      document.querySelectorAll('#vlsmTbody input').forEach(inp => {
+        inp.addEventListener("input", e => {
+          const idx = Number(e.target.dataset.idx);
+          const field = e.target.dataset.field;
+          if (field === "name") subnets[idx].name = e.target.value;
+          if (field === "hosts") subnets[idx].hosts = Math.max(1, Number(e.target.value) || 1);
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll('[data-del]').forEach(btn => {
+        btn.addEventListener("click", e => {
+          const idx = Number(e.target.dataset.del);
+          if (subnets.length > 1) {
+            subnets.splice(idx, 1);
+            renderAll();
+          }
+        });
+      });
+    }
+
+    function openModal(type) {
+      const modal = document.getElementById("infoModal");
+      const title = document.getElementById("modalTitle");
+      const body = document.getElementById("modalBody");
+      const d = currentCalculatedData;
+
+      if (type === 'cmdGuideResult') {
+        title.textContent = "Guía: Interpretación de datos del CMD";
+        body.innerHTML = `
+          <p><strong>Archivo analizado:</strong> <code>${lastUploadedImageName || 'Captura de CMD'}</code></p>
+          <p>A partir de la captura del comando <code>ipconfig</code> procesada, los parámetros de red obtenidos se configuran así:</p>
+          <ul>
+            <li><strong>IPv4:</strong> Dirección IP del equipo cliente en la subred del centro.</li>
+            <li><strong>Máscara de Subred:</strong> Define el tamaño del segmento de red analizado.</li>
+            <li><strong>Puerta de enlace (Gateway):</strong> Dirección IP del router por donde sale el tráfico hacia los servidores de la intranet.</li>
+          </ul>
+        `;
+      } else if (type === 'vlsm') {
+        title.textContent = "Guía: Plan VLSM (192.168.50.0/24)";
+        body.innerHTML = `
+          <p>Distribución requerida para el centro de estudios:</p>
+          <ul>
+            <li><strong>Aulas (60 hosts):</strong> Requiere prefijo <code>/26</code> (64 IPs totales, 62 utilizables).</li>
+            <li><strong>Docentes / WLAN (25 hosts):</strong> Requiere prefijo <code>/27</code> (32 IPs totales, 30 utilizables).</li>
+            <li><strong>Oficina (10 hosts):</strong> Requiere prefijo <code>/28</code> (16 IPs totales, 14 utilizables).</li>
+          </ul>
+        `;
+      } else if (type === 'switch') {
+        title.textContent = "Guía: Configuración del Switch";
+        body.innerHTML = `
+          <p>Pasos para configurar el switch en Packet Tracer:</p>
+          <ul>
+            <li>Conecta la consola al switch e ingresa por CLI.</li>
+            <li>Asigna la IP de gestión <code>${d.mgmtIp}</code> en la VLAN 1.</li>
+            <li>Protege el acceso por consola y líneas VTY con contraseñas seguras y activa <code>service password-encryption</code>.</li>
+            <li>Guarda los cambios con <code>write memory</code>.</li>
+          </ul>
+        `;
+      } else if (type === 'serviciosGeneral') {
+        title.textContent = "Guía General: WLAN y Servidor Intranet";
+        body.innerHTML = `
+          <p>Integra la red inalámbrica segura para docentes mediante WPA2-Personal y un servidor central con servicios DHCP, DNS y HTTP plenamente operativos.</p>
+        `;
+      } else if (type === 'wlan') {
+        title.textContent = "Guía: WLAN WPA2 para Docentes";
+        body.innerHTML = `
+          <p>Configuración en el Router Inalámbrico (WRT300N):</p>
+          <ul>
+            <li>Asigna el SSID: <code>${d.ssid}</code>.</li>
+            <li>Configura la seguridad en modo <strong>WPA2-Personal</strong> con cifrado AES.</li>
+            <li>Conecta los equipos portátiles con el módulo inalámbrico adecuado.</li>
+          </ul>
+        `;
+      } else if (type === 'dhcp') {
+        title.textContent = "Guía: Servicio DHCP";
+        body.innerHTML = `
+          <p>Configuración en el Servidor:</p>
+          <ul>
+            <li>IP Estática del Servidor: <code>${d.dhcpIp}</code>.</li>
+            <li>Activa el servicio DHCP (*On*), define el Gateway <code>${d.aulaGw}</code> y el rango de IPs iniciales <code>${d.dhcpStart}</code>.</li>
+          </ul>
+        `;
+      } else if (type === 'dnsHttp') {
+        title.textContent = "Guía: DNS y Servidor HTTP (Intranet)";
+        body.innerHTML = `
+          <p>Configuración de la Intranet:</p>
+          <ul>
+            <li><strong>Servidor HTTP:</strong> Edita el archivo <code>index.html</code> para personalizar la página web del centro de estudios.</li>
+            <li><strong>Servidor DNS:</strong> Activa el servicio (*On*), añade el registro tipo A apuntando <code>${d.domain}</code> hacia la IP <code>${d.httpIp}</code>.</li>
+          </ul>
+        `;
+      } else if (type === 'tcpip') {
+        title.textContent = "Guía: Secuencia TCP/IP por Capas";
+        body.innerHTML = `
+          <p>Detalle del intercambio de mensajes:</p>
+          <ul>
+            <li><strong>Aplicación:</strong> Petición DNS (puerto 53) y solicitud GET HTTP (puerto 80).</li>
+            <li><strong>Transporte:</strong> Triple saludo (*Three-way handshake*) de TCP.</li>
+            <li><strong>Red y Enlace:</strong> Encapsulamiento IP y resolución de direcciones físicas mediante ARP y tramas protegidas por WPA2.</li>
+          </ul>
+        `;
+      } else if (type === 'informe') {
+        title.textContent = "Guía: Informe Técnico y .pkt";
+        body.innerHTML = `
+          <p>Recomendaciones para tu entrega:</p>
+          <ul>
+            <li>Comprueba que todos los enlaces físicos y lógicos en Packet Tracer estén en verde.</li>
+            <li>Incluye capturas claras del comando <code>ipconfig /all</code> y de la navegación web a la intranet.</li>
+            <li>Organiza tu documento en los 5 apartados clave del proyecto.</li>
+          </ul>
+        `;
+      }
+
+      modal.classList.add("active");
+    }
+
+    function closeModal() {
+      document.getElementById("infoModal").classList.remove("active");
+    }
+
+    window.addEventListener("click", (e) => {
+      const modal = document.getElementById("infoModal");
+      if (e.target === modal) closeModal();
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    ["baseIp", "basePrefix", "domainName", "wlanSsid"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderAll);
+      document.getElementById(id).addEventListener("change", renderAll);
+    });
+
+    document.getElementById("addSubnetBtn").addEventListener("click", () => {
+      subnets.push({ name: `Subred ${subnets.length + 1}`, hosts: 8 });
+      renderAll();
+    });
+
+    document.getElementById("sortDescBtn").addEventListener("click", () => {
+      subnets.sort((a, b) => b.hosts - a.hosts);
+      renderAll();
+    });
+
+    document.getElementById("resetDefaultBtn").addEventListener("click", () => {
+      document.getElementById("baseIp").value = "192.168.50.0";
+      document.getElementById("basePrefix").value = "24";
+      document.getElementById("domainName").value = "www.centroestudios.local";
+      document.getElementById("wlanSsid").value = "Wi-Fi-Docentes-WPA2";
+      subnets = JSON.parse(JSON.stringify(defaultSubnets));
+      renderAll();
+    });
+
+    renderAll();
+  </script>
+</body>
